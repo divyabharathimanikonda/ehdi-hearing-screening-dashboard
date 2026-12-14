@@ -42,4 +42,21 @@ Public data dashboard measuring newborn hearing screening and follow-up against 
 
 Run: `python src/build_hsfs_tidy.py`, then `python -m unittest discover -s tests -v`.
 
+## Synthetic data
+
+> **SYNTHETIC DATA. NOT REAL.** `src/generate_synthetic.py` makes up infant-level records with a random number
+> generator (numpy, seed 42). The infants, hospitals, dates and results are invented. They are **not** real people,
+> **not** real hospitals and **not** CDC data. Everything it produces is labelled synthetic (`SYN-` identifiers, a
+> `README_SYNTHETIC.txt` in the output folder).
+
+- **Purpose: methods only.** It exists to build and test data-quality checks (date order, duplicates, invalid codes, missing
+  dates) on data where the true errors are known. Six kinds of error are injected into a known number of infants and logged in
+  `seeded_errors.csv`.
+- **Findings from it must never be presented as real results.** No rate, count, trend or comparison computed from this data
+  says anything about real newborn hearing screening. The one calibrated figure (share screened by 1 month) was set to match the
+  CDC national rate on purpose, so it carries no information.
+- **Reproducible and not stored in git.** `data/synthetic/` is git-ignored. Regenerate everything with
+  `python src/generate_synthetic.py` (needs numpy; `--n 50000` by default). Method, target and achieved rates, and every
+  simplification are in [`docs/synthetic_data_notes.md`](docs/synthetic_data_notes.md). Tests: `tests/test_synthetic.py`.
+
 ## How to run
