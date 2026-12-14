@@ -35,10 +35,10 @@ Public data dashboard measuring newborn hearing screening and follow-up against 
 - Some jurisdictions are in the screening tables but not the diagnosis and early-intervention tables: Virgin Islands (2020); Guam, Micronesia, Palau and Virgin Islands (2021); Palau (2022). Their diagnosis and EI columns are blank. This accounts for 48 of the 49 rows in `gaps.csv`.
 - South Carolina 2020 `screened_by_1m` is blank because the source shows "n/a". Its pass-before-1-month (48,880) and not-pass-before-1-month (869) counts are printed, but I did not add them up.
 - CDC flags New Hampshire (2021, 2022) as having data migration problems that may make its data inaccurate. The values are kept as reported.
-- Known inconsistencies inside CDC's 2020 tables, which make 2 of the 7 tests fail (4 sub-checks):
+- Known inconsistencies inside CDC's 2020 tables. They exceed the national-total tolerance, so they are listed in `KNOWN_ISSUES` in `tests/test_hsfs_tidy.py`, each pinned to its exact difference:
   - Maine 2020: "Total Screened Before 1 Month" is 10,939, but its pass (10,434) and not-pass (307) components add to 10,741, a difference of 198. CDC's national total (3,423,979) is built from the components. The sum of the printed per-jurisdiction totals is 3,374,428, which is 49,551 lower. That equals South Carolina's missing 49,749 (48,880 + 869) minus Maine's 198 excess.
   - Delaware 2020: "Enrolled in EI before 6 Months (Part C and Non-Part C)" is 0, but its Part C before 6 months is 3. CDC's national total (2,810) counts the 3; the printed per-jurisdiction column sums to 2,807, which is 0.107% below, just over the 0.1% tolerance.
-  - The tests use a fixed tolerance of 0.1% and were not loosened. 2021 and 2022 match CDC's national totals within tolerance.
+  - The national-total tolerance is 0.1% and was not loosened. 2021 and 2022 match CDC's national totals within it. A known issue stops passing if its difference changes or falls inside the tolerance, so the entry has to be revisited.
 
 Run: `python src/build_hsfs_tidy.py`, then `python -m unittest discover -s tests -v`.
 

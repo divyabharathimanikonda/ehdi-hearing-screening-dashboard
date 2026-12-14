@@ -49,6 +49,25 @@ SUMMARY_LABELS = {
 # lfu_ltd_screening is not on page 01 (it gives all no-documented-screening cases, not LFU/LTD only).
 
 
+# Known mismatches caused by CDC's own 2020 tables (see README, "Data cleaning notes").
+# Each is pinned to the exact difference (ours minus CDC national total). The test still
+# fails if the difference changes, or if it drops inside TOLERANCE (then remove the entry).
+# The tolerance itself is unchanged.
+KNOWN_ISSUES = {
+    (2020, "screened_by_1m"): (
+        -49551,
+        "CDC's total is built from the pass and not-pass components. South Carolina's printed total is "
+        "'n/a' (components 48,880 + 869 = 49,749) and Maine's printed total (10,939) is 198 higher than "
+        "its components (10,434 + 307). -49,749 + 198 = -49,551.",
+    ),
+    (2020, "enrolled_ei_by_6m"): (
+        -3,
+        "Delaware prints 0 in 'Total Enrolled in EI before 6 Months (Part C and Non-Part C)' but 3 in its "
+        "Part C before 6 months column. CDC's national total (2,810) counts the 3.",
+    ),
+}
+
+
 def load_tidy():
     path = build.TIDY_CSV
     if not path.exists():
@@ -127,7 +146,16 @@ class NationalTotalTests(unittest.TestCase):
         values = [int(r[column]) for r in self.rows if int(r["year"]) == year and r[column] != ""]
         return sum(values), len(values)
 
-    def assert_close(self, ours, expected, what):
+    def assert_close(self, ours, expected, what, key=None):
+        if key in KNOWN_ISSUES:
+            known_diff, why = KNOWN_ISSUES[key]
+            self.assertEqual(
+                ours - expected, known_diff,
+                f"KNOWN ISSUE {key} changed: difference is now {ours - expected:+,}, expected {known_diff:+,}. {why}")
+            self.assertGreater(
+                abs(known_diff), expected * TOLERANCE,
+                f"KNOWN ISSUE {key} is now inside the tolerance; remove it from KNOWN_ISSUES")
+            return
         allowed = expected * TOLERANCE
         self.assertLessEqual(
             abs(ours - expected), allowed,
@@ -142,7 +170,7 @@ class NationalTotalTests(unittest.TestCase):
                     expected = build.national_total(pages, column)
                     self.assertIsNotNone(expected, "no Totals row value found in the source table")
                     ours, _ = self.column_sum(year, column)
-                    self.assert_close(ours, expected, f"{year} {column} vs Totals row")
+                    self.assert_close(ours, expected, f"{year} {column} vs Totals row", (year, column))
 
     def test_sum_matches_national_summary_page(self):
         for year in build.YEARS:
@@ -151,7 +179,7 @@ class NationalTotalTests(unittest.TestCase):
                 with self.subTest(year=year, column=column):
                     self.assertIn(column, summary, "value not found on the national summary page")
                     ours, _ = self.column_sum(year, column)
-                    self.assert_close(ours, summary[column], f"{year} {column} vs summary page 01")
+                    self.assert_close(ours, summary[column], f"{year} {column} vs summary page 01", (year, column))
 
 
 if __name__ == "__main__":
