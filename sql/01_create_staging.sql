@@ -14,6 +14,7 @@ DROP TABLE IF EXISTS stg_screenings;
 DROP TABLE IF EXISTS stg_diagnoses;
 DROP TABLE IF EXISTS stg_ei;
 DROP TABLE IF EXISTS stg_followup;
+DROP TABLE IF EXISTS seeded_errors;
 
 CREATE TABLE stg_infants (
     infant_id   VARCHAR,
@@ -58,3 +59,27 @@ CREATE TABLE stg_followup (
 INSERT INTO stg_followup
 SELECT infant_id, status
 FROM read_csv('{{SYN_DIR}}/followup_status.csv', header = true, all_varchar = true);
+
+-- ====================================================================================================================
+-- seeded_errors: THE ANSWER KEY. SYNTHETIC. Not a staging table.
+--
+--   USE IT ONLY TO VALIDATE DATA QUALITY RULES (does a rule find exactly the errors that were planted?).
+--   NEVER USE IT INSIDE A DATA QUALITY RULE, A CLEANING STEP, A VIEW OR A METRIC. In real data there is no such table,
+--   so any rule or metric that reads it would look correct here and be impossible to run on real data.
+--   (tests/test_metrics.py checks that no view in the database mentions it.)
+--
+-- One row per planted error, loaded exactly as data/synthetic/seeded_errors.csv. The column is called "table" as in the
+-- CSV (a SQL keyword, so it must be quoted: "table").
+-- ====================================================================================================================
+CREATE TABLE seeded_errors (
+    infant_id   VARCHAR,
+    error_type  VARCHAR,
+    "table"     VARCHAR,
+    description VARCHAR
+);
+INSERT INTO seeded_errors
+SELECT infant_id, error_type, "table", description
+FROM read_csv('{{SYN_DIR}}/seeded_errors.csv', header = true, all_varchar = true);
+
+COMMENT ON TABLE seeded_errors IS
+    'ANSWER KEY (SYNTHETIC). Use only to validate data quality rules. Never use inside rules, cleaning or metrics.';

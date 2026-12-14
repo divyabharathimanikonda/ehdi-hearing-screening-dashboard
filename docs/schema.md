@@ -37,11 +37,26 @@ flowchart LR
     c4 --> s4 --> t4
     c5 --> s5 --> t5
     H["data/processed/hsfs_state_tidy.csv (REAL CDC aggregates)"] --> T6[hsfs_state]
+    K["seeded_errors.csv"] -.-> A["seeded_errors (ANSWER KEY)"]
+    CLEAN --> V["views (03_metrics.sql): infant_base, final_screen, infant_flags, 9 metric views"]
 ```
 
-Step 01 (`sql/01_create_staging.sql`) builds the left two columns. Step 02 (`sql/02_create_clean.sql`) builds the right-hand
-column and `hsfs_state`. Clean tables have the same row counts as their staging tables: types are cast, no row is dropped,
-merged or corrected.
+Step 01 (`sql/01_create_staging.sql`) builds the staging tables and `seeded_errors`. Step 02 (`sql/02_create_clean.sql`) builds
+the clean tables and `hsfs_state`. Step 03 (`sql/03_metrics.sql`) adds views only. Clean tables have the same row counts as
+their staging tables: types are cast, no row is dropped, merged or corrected. `seeded_errors` has no arrow into the views
+on purpose: see the next section.
+
+## `seeded_errors`: the answer key (SYNTHETIC)
+
+> **`seeded_errors` is the answer key. Use it only to validate data quality rules: to check that a rule finds exactly the
+> errors that were planted. Never use it inside a data quality rule, a cleaning step, a view or a metric.**
+> Real data has no such table, so anything that reads it would look right here and could not run on real data.
+
+One row per planted error, loaded exactly as `data/synthetic/seeded_errors.csv`: `infant_id`, `error_type`, `table`,
+`description` (all text; the column `table` is a SQL keyword, so write `"table"`). It is not a staging table and has no
+keys. The warning is also stored on the table itself (`COMMENT ON TABLE`, see `duckdb_tables()`), is at the top of its
+definition in `sql/01_create_staging.sql`, and `tests/test_metrics.py` fails if any view mentions the table or if the
+metric results change when its rows are deleted.
 
 ## Clean tables and keys
 
@@ -113,6 +128,24 @@ These are added in a later step, after the errors have been found and fixed.
 `stg_infants`, `stg_screenings`, `stg_diagnoses`, `stg_ei` and `stg_followup` have the same columns as their CSV, every
 column `VARCHAR`, and no constraints of any kind. A blank CSV field is loaded as `NULL`; nothing else is changed.
 
+## Views (`sql/03_metrics.sql`)
+
+The views read the clean tables as they are, with every seeded error still in them. They do not use `seeded_errors`.
+
+| View | One row per | Purpose |
+|---|---|---|
+| `metric_params` | (one row) | extract date 2023-12-31 and the 30, 90 and 180 day cutoffs |
+| `infant_base` | distinct `infant_id` | collapses the duplicate infants; `hospital_id` is NULL for them |
+| `final_screen` | infant with a screen | most recent screening (`ROW_NUMBER`, highest `attempt_no`) |
+| `infant_flags` | distinct infant | every yes/no fact the metrics count (screened by 1 month, in the 3 month denominator, ...) |
+| `metric_screened_1m`, `metric_diagnosed_3m`, `metric_ei_6m` | (one row) | overall numerator, denominator, rate (1 month shows both denominators) |
+| the same three with `_by_hospital` | hospital | duplicate infants left out |
+| the same three with `_by_month` | birth month | duplicate infants counted once |
+
+Every metric view has `small_number` (`'small number'` when the denominator is under 10). The 3 and 6 month views have
+`excluded_window_incomplete` (infants left out because they were born too recently to reach the milestone by the extract date).
+Rules and their reasons are written at the top of `sql/03_metrics.sql`; results are in `docs/metrics_results.md`.
+
 ## Row counts (N = 50,000, seed 42, 50 seeded errors of each type)
 
 | Staging | Rows | Clean | Rows |
@@ -123,3 +156,4 @@ column `VARCHAR`, and no constraints of any kind. A blank CSV field is loaded as
 | `stg_ei` | 56 | `ei_enrollment` | 56 |
 | `stg_followup` | 50,000 | `followup_status` | 50,000 |
 | | | `hsfs_state` | 167 |
+| **Answer key** | | `seeded_errors` | 300 |

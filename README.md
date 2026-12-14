@@ -65,6 +65,14 @@ Run: `python src/build_hsfs_tidy.py`, then `python -m unittest discover -s tests
 they are), five clean typed tables and `hsfs_state` (real CDC aggregates). Errors are **not** fixed yet. Diagram, keys and
 the keys left out (and why): [`docs/schema.md`](docs/schema.md). SQL: `sql/01_create_staging.sql`, `sql/02_create_clean.sql`.
 
+## Metrics
+
+`sql/03_metrics.sql` defines views for the three CDC 1-3-6 measures (screened by 1 month, diagnosed by 3 months, enrolled in
+early intervention by 6 months), overall, by hospital and by birth month, following [`docs/definitions.md`](docs/definitions.md).
+They run on the **uncleaned** synthetic data, so the numbers include the planted errors. Results:
+[`docs/metrics_results.md`](docs/metrics_results.md) (**SYNTHETIC, not real**). The table `seeded_errors` is an answer key for
+validating data quality rules and is never used by the views ([`docs/schema.md`](docs/schema.md)).
+
 ## How to run
 
 From a fresh clone. Needs Python 3.12 (3.10 or newer should work) and git. Commands are for PowerShell; on macOS or Linux
@@ -79,7 +87,8 @@ python -m venv .venv                  # optional but recommended
 python -m pip install -r requirements.txt
 
 python src/generate_synthetic.py      # SYNTHETIC data -> data/synthetic/ (and docs/synthetic_data_notes.md)
-python src/load_db.py                 # -> data/ehdi.duckdb, prints the row count of every table
+python src/load_db.py                 # -> data/ehdi.duckdb (tables and metric views), prints every table's row count
+python src/make_metrics_report.py     # -> docs/metrics_results.md (SYNTHETIC results), regenerated from the views
 python -m unittest discover -s tests -v   # or: python -m pytest
 ```
 

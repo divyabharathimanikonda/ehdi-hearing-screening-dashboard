@@ -69,6 +69,17 @@ class RowCountTests(DbTestCase):
         self.assertEqual(expected, 167)
         self.assertEqual(self.q("SELECT count(*) FROM hsfs_state")[0][0], expected)
 
+    def test_seeded_errors_row_count_equals_csv_and_requested_errors(self):
+        expected = len(csv_rows(self.syn / load_db.ANSWER_KEY_CSV))
+        self.assertEqual(expected, N_PER_ERROR * len(gs.ERROR_TYPES))
+        self.assertEqual(self.counts["seeded_errors"], expected)
+        self.assertEqual(self.q('SELECT "table" FROM seeded_errors LIMIT 1') != [], True)  # the CSV's column name is kept
+
+    def test_seeded_errors_table_carries_the_answer_key_warning(self):
+        comment = self.q("SELECT comment FROM duckdb_tables() WHERE table_name = 'seeded_errors'")[0][0]
+        self.assertIn("ANSWER KEY", comment)
+        self.assertIn("Never use inside rules", comment)
+
     def test_clean_tables_have_the_same_row_counts_as_staging(self):
         # this step copies and types rows; it must not drop, add or merge any
         pairs = {"infants": "stg_infants", "screenings": "stg_screenings", "diagnoses": "stg_diagnoses",
