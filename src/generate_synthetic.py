@@ -62,11 +62,13 @@ ONE_MONTH_DAYS = 30                      # CDC HSFS rule: 30 days or less = befo
 # ---- clean-data model parameters (documented in docs/synthetic_data_notes.md) ----------
 P_SCREENED_MEAN = 0.97                   # about 97% of infants have a documented screen
 P_SCREENED_HOSPITAL_SD = 0.012           # hospital-to-hospital spread
-P_REFER_FIRST = 0.07                     # first screen result REFER
+P_REFER_FIRST = 0.055                    # first screen result REFER
 P_RESCREEN = 0.85                        # share of first-screen REFERs that get a second screen
-P_REFER_SECOND = 0.33                    # second screen REFER -> about 3% REFER on the final screen
+P_REFER_SECOND = 0.22                    # second screen REFER -> about 1.85% REFER on the final screen
 P_DIAGNOSED = 0.62                       # final-REFER infants with a diagnosis (if time allows)
-P_HEARING_LOSS = 0.16                    # diagnosed infants with hearing loss
+P_HEARING_LOSS = 0.155                   # diagnosed infants with hearing loss
+# Step 5 change: P_REFER_FIRST 0.07 -> 0.055, P_REFER_SECOND 0.33 -> 0.22, P_HEARING_LOSS 0.16 -> 0.155 so that
+# "did not pass / screened" and "hearing loss per 1,000 screened" are within 1.5x of the real 2022 HSFS rates.
 P_EI = 0.60                              # identified infants enrolled in early intervention
 # first screen age (days): 0-3 days = 94% of "normal" first screens, 4-7 = 3%, 8-30 = 3%
 AGE_BUCKET_P = np.array([0.55, 0.25, 0.10, 0.04, 0.03, 0.03])
@@ -154,6 +156,22 @@ def load_target(year: int) -> tuple[float, dict[int, float], float]:
         raise SystemExit(f"no screened_by_1m rate for year {year} in {TIDY_CSV}")
     s, b = any_screen[year]
     return rates[year], rates, s / b
+
+
+def load_real_rates(year: int) -> dict[str, float]:
+    """Pooled real HSFS rates for `year` (rows where both numbers are present), used only to
+    report how close the synthetic data is: did not pass / screened, hearing loss per 1,000 screened."""
+    sums = {"dnp": [0, 0], "loss": [0, 0]}
+    with TIDY_CSV.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if int(row["year"]) != year or row["screened"] == "":
+                continue
+            for key, col in (("dnp", "did_not_pass"), ("loss", "identified_hearing_loss")):
+                if row[col] != "":
+                    sums[key][0] += int(row[col])
+                    sums[key][1] += int(row["screened"])
+    return {"did_not_pass_per_screened": sums["dnp"][0] / sums["dnp"][1],
+            "hearing_loss_per_1000_screened": 1000 * sums["loss"][0] / sums["loss"][1]}
 
 
 # --------------------------------------------------------------------------- clean model
@@ -432,6 +450,9 @@ def write_notes(path: Path, pop: dict, args, target: float, rates: dict, cdc_scr
                 digest: str) -> None:
     n = pop["n"]
     logged = Counter(row[1] for row in log)
+    real = load_real_rates(args.target_year)
+    cdc_dnp = real["did_not_pass_per_screened"]
+    cdc_loss_1000 = real["hearing_loss_per_1000_screened"]
     screened, final_refer = pop["screened"], pop["final_refer"]
     n_scr = int(screened.sum())
     achieved = float(np.mean(screened & (pop["final_age"] <= ONE_MONTH_DAYS)))
@@ -480,11 +501,12 @@ very late (31 to 180 days): **{pct(pop['p_tail'], 3)}**. All other parameters be
 | First screen at 0 to 3 days of age (among screened) | most | {pct(float(np.mean(first_age <= 3)), 1)} (median {int(np.median(first_age))} d, 95th percentile {q(first_age, [95])[0]} d, max {int(first_age.max())} d) |
 | First-screen REFER | {pct(P_REFER_FIRST, 1)} | {pct(float(np.mean(pop['refer1'][screened])), 2)} |
 | REFER babies who had a second screen | {pct(P_RESCREEN, 0)} | {pct(float(np.mean(pop['rescreen'][pop['refer1'] & screened])), 1)} |
-| REFER on the **final** screen (among screened) | about 3% | {pct(n_refer / n_scr, 2)} |
+| REFER on the **final** screen (among screened) | about 1.85% (real {args.target_year} HSFS did not pass / screened: {pct(cdc_dnp, 2)}) | {pct(n_refer / n_scr, 2)} |
 | Final-REFER infants with a diagnosis | {pct(P_DIAGNOSED, 0)}, minus those not yet diagnosed at the extract date | {pct(n_diag / n_refer, 1)} |
 | Diagnosis lag after the final screen (days; 10th, 50th, 90th percentile) | weeks to months | {q(lag, [10, 50, 90])} |
 | Age at diagnosis (days; 10th, 50th, 90th percentile) | | {q(diag_age, [10, 50, 90])} |
-| Hearing loss among diagnosed | {pct(P_HEARING_LOSS, 0)} | {pct(n_loss / n_diag, 1)} ({n_loss:,} infants) |
+| Hearing loss among diagnosed | {pct(P_HEARING_LOSS, 1)} | {pct(n_loss / n_diag, 1)} ({n_loss:,} infants) |
+| Identified hearing loss per 1,000 screened | real {args.target_year} HSFS: {cdc_loss_1000:.3f} | {1000 * n_loss / n_scr:.3f} ({n_loss:,} infants) |
 | Identified infants enrolled in early intervention | {pct(P_EI, 0)}, minus those not yet enrolled at the extract date | {pct(n_ei / n_loss, 1)} ({n_ei:,} infants) |
 | Follow-up status | | NONE {status_counts['NONE']:,}, ACTIVE {status_counts['ACTIVE']:,}, LFU {status_counts['LFU']:,}, LTD {status_counts['LTD']:,} |
 

@@ -53,10 +53,43 @@ Run: `python src/build_hsfs_tidy.py`, then `python -m unittest discover -s tests
   dates) on data where the true errors are known. Six kinds of error are injected into a known number of infants and logged in
   `seeded_errors.csv`.
 - **Findings from it must never be presented as real results.** No rate, count, trend or comparison computed from this data
-  says anything about real newborn hearing screening. The one calibrated figure (share screened by 1 month) was set to match the
-  CDC national rate on purpose, so it carries no information.
+  says anything about real newborn hearing screening. Three figures were set to sit near the CDC 2022 national rates on purpose
+  (share screened by 1 month, did not pass / screened, hearing loss per 1,000 screened), so they carry no information.
 - **Reproducible and not stored in git.** `data/synthetic/` is git-ignored. Regenerate everything with
   `python src/generate_synthetic.py` (needs numpy; `--n 50000` by default). Method, target and achieved rates, and every
   simplification are in [`docs/synthetic_data_notes.md`](docs/synthetic_data_notes.md). Tests: `tests/test_synthetic.py`.
 
+## Database
+
+`python src/load_db.py` builds `data/ehdi.duckdb` (git-ignored): five `stg_` staging tables (the synthetic CSVs exactly as
+they are), five clean typed tables and `hsfs_state` (real CDC aggregates). Errors are **not** fixed yet. Diagram, keys and
+the keys left out (and why): [`docs/schema.md`](docs/schema.md). SQL: `sql/01_create_staging.sql`, `sql/02_create_clean.sql`.
+
 ## How to run
+
+From a fresh clone. Needs Python 3.12 (3.10 or newer should work) and git. Commands are for PowerShell; on macOS or Linux
+use `python3` and activate with `source .venv/bin/activate`.
+
+```powershell
+git clone https://github.com/divyabharathimanikonda/ehdi-hearing-screening-dashboard
+cd ehdi-hearing-screening-dashboard
+
+python -m venv .venv                  # optional but recommended
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+
+python src/generate_synthetic.py      # SYNTHETIC data -> data/synthetic/ (and docs/synthetic_data_notes.md)
+python src/load_db.py                 # -> data/ehdi.duckdb, prints the row count of every table
+python -m unittest discover -s tests -v   # or: python -m pytest
+```
+
+What is and is not in git:
+
+- **In git:** the raw CDC pages (`data/raw/`), the tidy table (`data/processed/hsfs_state_tidy.csv`, `gaps.csv`) and all code.
+  So the three commands above are enough to reproduce everything; nothing needs downloading.
+- **Not in git (re-created by the commands above):** `data/synthetic/` and `data/ehdi.duckdb`.
+- **Optional:** `python src/build_hsfs_tidy.py` rebuilds the tidy table from `data/raw/` (standard library only). The
+  committed copy is already current. To fetch the raw CDC pages again, see `DATA_SOURCES.md`.
+
+The database tests build their own small synthetic data in temporary folders, so they run without the first two steps, but
+they need the committed `data/processed/hsfs_state_tidy.csv`. The full-size outputs are deterministic for a fixed numpy version (seed 42).

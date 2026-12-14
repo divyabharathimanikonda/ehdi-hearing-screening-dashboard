@@ -6,7 +6,7 @@
 > (git-ignored).
 
 Numbers below are for **N = 50,000 infants, seed 42** (numpy 2.5.5), the clean population before errors are injected.
-Dataset hash (SHA-256 of the six CSV files): `f76d96128a7cc2186d7a0f4e49fe607651c06680da8297e76dc8b331bda04112`. The hash is stable for a given numpy version.
+Dataset hash (SHA-256 of the six CSV files): `f6c8727c60eb27fe8c1ffccf787be28251eb71452462798486f87d850becb853`. The hash is stable for a given numpy version.
 
 ## Calibration: screened by 1 month
 
@@ -22,23 +22,24 @@ Month of Age among Births").
 
 Other years in the tidy table for context: 2020: 95.45%, 2021: 95.52%, 2022: 95.55%.
 Only this rate is calibrated. It was matched by tuning one parameter, the share of infants whose first screen is
-very late (31 to 180 days): **0.566%**. All other parameters below are set by hand.
+very late (31 to 180 days): **0.731%**. All other parameters below are set by hand.
 
 ## Other properties of the clean data (not calibrated; chosen to look plausible)
 
 | Property | Target / setting | Achieved |
 |---|---|---|
 | Infants with a documented screen | about 97% (hospital rates vary, SD 1.2 points) | 97.07% |
-| First screen at 0 to 3 days of age (among screened) | most | 93.4% (median 0 d, 95th percentile 6 d, max 180 d) |
-| First-screen REFER | 7.0% | 6.96% |
-| REFER babies who had a second screen | 85% | 83.9% |
-| REFER on the **final** screen (among screened) | about 3% | 3.07% |
-| Final-REFER infants with a diagnosis | 62%, minus those not yet diagnosed at the extract date | 62.4% |
-| Diagnosis lag after the final screen (days; 10th, 50th, 90th percentile) | weeks to months | [19, 40, 100] |
-| Age at diagnosis (days; 10th, 50th, 90th percentile) | | [26, 56, 120] |
-| Hearing loss among diagnosed | 16% | 17.0% (158 infants) |
-| Identified infants enrolled in early intervention | 60%, minus those not yet enrolled at the extract date | 60.1% (95 infants) |
-| Follow-up status | | NONE 48,434, ACTIVE 392, LFU 803, LTD 371 |
+| First screen at 0 to 3 days of age (among screened) | most | 93.2% (median 0 d, 95th percentile 6 d, max 180 d) |
+| First-screen REFER | 5.5% | 5.38% |
+| REFER babies who had a second screen | 85% | 83.6% |
+| REFER on the **final** screen (among screened) | about 1.85% (real 2022 HSFS did not pass / screened: 1.84%) | 1.84% |
+| Final-REFER infants with a diagnosis | 62%, minus those not yet diagnosed at the extract date | 60.7% |
+| Diagnosis lag after the final screen (days; 10th, 50th, 90th percentile) | weeks to months | [19, 41, 95] |
+| Age at diagnosis (days; 10th, 50th, 90th percentile) | | [25, 54, 119] |
+| Hearing loss among diagnosed | 15.5% | 17.2% (93 infants) |
+| Identified hearing loss per 1,000 screened | real 2022 HSFS: 1.768 | 1.916 (93 infants) |
+| Identified infants enrolled in early intervention | 60%, minus those not yet enrolled at the extract date | 60.2% (56 infants) |
+| Follow-up status | | NONE 48,708, ACTIVE 292, LFU 684, LTD 316 |
 
 The screened share differs from CDC's on purpose (pooled 2022 HSFS screened rate: 98.1%; this
 generator aims for about 97%). None of these other properties was fitted to CDC data.

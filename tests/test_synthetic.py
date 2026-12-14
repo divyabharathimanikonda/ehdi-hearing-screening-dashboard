@@ -259,7 +259,13 @@ class CalibrationTests(unittest.TestCase):
         pop = gs.clean_population(20_000, np.random.default_rng(42), target)
         screened = pop["screened"]
         self.assertAlmostEqual(float(screened.mean()), 0.97, delta=0.01)
-        self.assertAlmostEqual(float(pop["final_refer"][screened].mean()), 0.03, delta=0.01)
+        # within 1.5x of the real pooled 2022 HSFS "did not pass / screened" (about 1.84%)
+        refer_share = float(pop["final_refer"][screened].mean())
+        self.assertAlmostEqual(refer_share, 0.0185, delta=0.005)
+        # hearing loss per 1,000 screened within 1.5x of the real pooled 2022 rate (about 1.77)
+        per_1000 = 1000 * float(pop["loss"].sum()) / float(screened.sum())
+        self.assertLess(per_1000 / 1.768, 1.5)
+        self.assertGreater(per_1000 / 1.768, 1 / 1.5)
         self.assertGreater(float(np.mean(pop["first_age"][screened] <= 3)), 0.85)  # most within 0-3 days
         self.assertGreater(int(pop["first_age"][screened].max()), 30)               # long tail exists
 
