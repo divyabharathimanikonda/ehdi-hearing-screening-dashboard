@@ -16,4 +16,30 @@ Public data dashboard measuring newborn hearing screening and follow-up against 
 
 ## Limitations
 
+## Data cleaning notes
+
+`src/build_hsfs_tidy.py` reads the saved CDC HSFS pages in `data/raw/` and writes `data/processed/hsfs_state_tidy.csv` (one row per jurisdiction per year, 2020 to 2022, 167 rows) and `data/processed/gaps.csv` (every blank cell with the reason).
+
+**Assumptions**
+
+- Values are copied as printed. Nothing is estimated, imputed or recomputed. A cell the source does not give stays blank.
+- Each column comes from one named CDC table, found by its header text because the layouts differ by year. The "Totals" rows are not rows in the output. Footnote marks on names (for example "New Hampshire α") are removed.
+- `did_not_pass` is "Total Not Pass" from the diagnostics pages (06 and 07). It includes infants sent straight to diagnostic evaluation (2022: 65,128), so it is larger than the "not pass" count on the screening page (2022: 62,508). It is CDC's denominator for the 3-month measure.
+- `identified_hearing_loss` is "Permanent Hearing Loss" in 2020 and 2021 and "Deaf or Hard of Hearing (D/HH)" in 2022. I treat them as the same measure (not confirmed; see `docs/definitions.md`).
+- `lfu_ltd_screening`, `lfu_ltd_diagnosis` and `lfu_ltd_ei` are CDC's LFU/LTD counts (contacted but unresponsive + unable to contact + unknown) at the three stages. They have different denominators and must not be added together.
+- `source_file` lists every raw page a row's values came from, separated by semicolons.
+
+**Known gaps**
+
+- Jurisdictions differ by year. Alabama appears only in 2020, Mississippi only in 2022, American Samoa not in 2021, Micronesia and the Virgin Islands only in 2020 and 2021. A jurisdiction that is not in a CDC table has no row for that year.
+- Some jurisdictions are in the screening tables but not the diagnosis and early-intervention tables: Virgin Islands (2020); Guam, Micronesia, Palau and Virgin Islands (2021); Palau (2022). Their diagnosis and EI columns are blank. This accounts for 48 of the 49 rows in `gaps.csv`.
+- South Carolina 2020 `screened_by_1m` is blank because the source shows "n/a". Its pass-before-1-month (48,880) and not-pass-before-1-month (869) counts are printed, but I did not add them up.
+- CDC flags New Hampshire (2021, 2022) as having data migration problems that may make its data inaccurate. The values are kept as reported.
+- Known inconsistencies inside CDC's 2020 tables, which make 2 of the 7 tests fail (4 sub-checks):
+  - Maine 2020: "Total Screened Before 1 Month" is 10,939, but its pass (10,434) and not-pass (307) components add to 10,741, a difference of 198. CDC's national total (3,423,979) is built from the components. The sum of the printed per-jurisdiction totals is 3,374,428, which is 49,551 lower. That equals South Carolina's missing 49,749 (48,880 + 869) minus Maine's 198 excess.
+  - Delaware 2020: "Enrolled in EI before 6 Months (Part C and Non-Part C)" is 0, but its Part C before 6 months is 3. CDC's national total (2,810) counts the 3; the printed per-jurisdiction column sums to 2,807, which is 0.107% below, just over the 0.1% tolerance.
+  - The tests use a fixed tolerance of 0.1% and were not loosened. 2021 and 2022 match CDC's national totals within tolerance.
+
+Run: `python src/build_hsfs_tidy.py`, then `python -m unittest discover -s tests -v`.
+
 ## How to run

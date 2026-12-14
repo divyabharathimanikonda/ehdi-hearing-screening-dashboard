@@ -1,0 +1,50 @@
+jurisdiction,year,column,reason
+South Carolina,2020,screened_by_1m,"source cell reads 'n/a' in hsfs_2020/04-screen-by-one-month.html, column 'total screened before 1 month of age (pass and not pass)'"
+Virgin Islands,2020,diagnosed,jurisdiction not listed in hsfs_2020/07-diagnosed-by-3-months.html
+Virgin Islands,2020,diagnosed_by_3m,jurisdiction not listed in hsfs_2020/07-diagnosed-by-3-months.html
+Virgin Islands,2020,did_not_pass,jurisdiction not listed in hsfs_2020/06-diagnostics.html
+Virgin Islands,2020,enrolled_ei,jurisdiction not listed in hsfs_2020/10-early-intervention-by-six-months.html
+Virgin Islands,2020,enrolled_ei_by_6m,jurisdiction not listed in hsfs_2020/10-early-intervention-by-six-months.html
+Virgin Islands,2020,identified_hearing_loss,jurisdiction not listed in hsfs_2020/06-diagnostics.html
+Virgin Islands,2020,lfu_ltd_diagnosis,jurisdiction not listed in hsfs_2020/06-diagnostics.html
+Virgin Islands,2020,lfu_ltd_ei,jurisdiction not listed in hsfs_2020/09-early-Intervention.html
+Guam,2021,diagnosed,jurisdiction not listed in hsfs_2021/07-diagnosed-by-3-months.html
+Guam,2021,diagnosed_by_3m,jurisdiction not listed in hsfs_2021/07-diagnosed-by-3-months.html
+Guam,2021,did_not_pass,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Guam,2021,enrolled_ei,jurisdiction not listed in hsfs_2021/10-early-intervention-by-six-months.html
+Guam,2021,enrolled_ei_by_6m,jurisdiction not listed in hsfs_2021/10-early-intervention-by-six-months.html
+Guam,2021,identified_hearing_loss,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Guam,2021,lfu_ltd_diagnosis,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Guam,2021,lfu_ltd_ei,jurisdiction not listed in hsfs_2021/09-early-Intervention.html
+Micronesia,2021,diagnosed,jurisdiction not listed in hsfs_2021/07-diagnosed-by-3-months.html
+Micronesia,2021,diagnosed_by_3m,jurisdiction not listed in hsfs_2021/07-diagnosed-by-3-months.html
+Micronesia,2021,did_not_pass,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Micronesia,2021,enrolled_ei,jurisdiction not listed in hsfs_2021/10-early-intervention-by-six-months.html
+Micronesia,2021,enrolled_ei_by_6m,jurisdiction not listed in hsfs_2021/10-early-intervention-by-six-months.html
+Micronesia,2021,identified_hearing_loss,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Micronesia,2021,lfu_ltd_diagnosis,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Micronesia,2021,lfu_ltd_ei,jurisdiction not listed in hsfs_2021/09-early-Intervention.html
+Palau,2021,diagnosed,jurisdiction not listed in hsfs_2021/07-diagnosed-by-3-months.html
+Palau,2021,diagnosed_by_3m,jurisdiction not listed in hsfs_2021/07-diagnosed-by-3-months.html
+Palau,2021,did_not_pass,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Palau,2021,enrolled_ei,jurisdiction not listed in hsfs_2021/10-early-intervention-by-six-months.html
+Palau,2021,enrolled_ei_by_6m,jurisdiction not listed in hsfs_2021/10-early-intervention-by-six-months.html
+Palau,2021,identified_hearing_loss,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Palau,2021,lfu_ltd_diagnosis,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Palau,2021,lfu_ltd_ei,jurisdiction not listed in hsfs_2021/09-early-Intervention.html
+Virgin Islands,2021,diagnosed,jurisdiction not listed in hsfs_2021/07-diagnosed-by-3-months.html
+Virgin Islands,2021,diagnosed_by_3m,jurisdiction not listed in hsfs_2021/07-diagnosed-by-3-months.html
+Virgin Islands,2021,did_not_pass,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Virgin Islands,2021,enrolled_ei,jurisdiction not listed in hsfs_2021/10-early-intervention-by-six-months.html
+Virgin Islands,2021,enrolled_ei_by_6m,jurisdiction not listed in hsfs_2021/10-early-intervention-by-six-months.html
+Virgin Islands,2021,identified_hearing_loss,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Virgin Islands,2021,lfu_ltd_diagnosis,jurisdiction not listed in hsfs_2021/06-diagnostics.html
+Virgin Islands,2021,lfu_ltd_ei,jurisdiction not listed in hsfs_2021/09-early-Intervention.html
+Palau,2022,diagnosed,jurisdiction not listed in hsfs_2022/07-diagnosed-by-3-months.html
+Palau,2022,diagnosed_by_3m,jurisdiction not listed in hsfs_2022/07-diagnosed-by-3-months.html
+Palau,2022,did_not_pass,jurisdiction not listed in hsfs_2022/06-diagnostics.html
+Palau,2022,enrolled_ei,jurisdiction not listed in hsfs_2022/10-early-intervention-by-six-months.html
+Palau,2022,enrolled_ei_by_6m,jurisdiction not listed in hsfs_2022/10-early-intervention-by-six-months.html
+Palau,2022,identified_hearing_loss,jurisdiction not listed in hsfs_2022/06-diagnostics.html
+Palau,2022,lfu_ltd_diagnosis,jurisdiction not listed in hsfs_2022/06-diagnostics.html
+Palau,2022,lfu_ltd_ei,jurisdiction not listed in hsfs_2022/09-early-Intervention.html
